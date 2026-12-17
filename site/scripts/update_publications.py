@@ -14,6 +14,8 @@ so re-run this script whenever new work is deposited on HAL, then rebuild.
 from __future__ import annotations
 
 import json
+import re
+import unicodedata
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -29,6 +31,8 @@ FIELDS = [
     "docType_s",
     "title_s",
     "authFullName_s",
+    "authFirstName_s",
+    "authLastName_s",
     "producedDateY_i",
     "journalTitle_s",
     "conferenceTitle_s",
@@ -40,6 +44,10 @@ FIELDS = [
     "page_s",
     "doiId_s",
     "fileMain_s",
+    "journalPublisher_s",
+    "publisher_s",
+    "authorityInstitution_s",
+    "producedDate_s",
 ]
 
 # HAL document types -> categories displayed on the site.
@@ -79,6 +87,180 @@ def venue(doc: dict) -> str:
     if kind == "HDR":
         return "Habilitation thesis (HDR)"
     return ""
+
+
+# ---------------------------------------------------------------------------
+# Citation exports (BibTeX, Hayagriva)
+# ---------------------------------------------------------------------------
+
+STOPWORDS = {
+    "a", "an", "the", "of", "on", "in", "for", "and", "to", "with", "by", "from",
+    "at", "via", "using", "towards", "toward", "le", "la", "les", "de", "des",
+    "du", "un", "une", "et", "pour", "par", "sur", "au", "aux", "en", "l", "d",
+}
+
+
+def ascii_slug(text: str) -> str:
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+def cite_key(doc: dict, year, used: set[str]) -> str:
+    last = (doc.get("authLastName_s") or ["anon"])[0]
+    words = re.split(r"[\s\-'’:,.;()/]+", first(doc.get("title_s")))
+    word = next((w for w in words if ascii_slug(w) and ascii_slug(w) not in STOPWORDS), "")
+    base = ascii_slug(last.split()[-1]) + str(year or "") + ascii_slug(word)
+    key, n = base, 0
+    while key in used:
+        n += 1
+        key = base + "abcdefghijklmnopqrstuvwxyz"[n - 1]
+    used.add(key)
+    return key
+
+
+def initials(first_names: str) -> str:
+    """'Jean-François' -> 'J.-F.', 'Jean Louis' -> 'J. L.', 'O.' -> 'O.'"""
+    words = []
+    for word in first_names.split():
+        parts = [p.strip(".") for p in word.split("-") if p.strip(".")]
+        words.append("-".join(p[0].upper() + "." for p in parts))
+    return " ".join(words)
+
+
+def people(doc: dict) -> list[str]:
+    """Authors as 'Last, F.' (falls back to the full name)."""
+    lasts = doc.get("authLastName_s") or []
+    firsts = doc.get("authFirstName_s") or []
+    if len(lasts) == len(firsts) and lasts:
+        return [f"{l}, {initials(f)}" if f else l for l, f in zip(lasts, firsts)]
+    names = []
+    for full in doc.get("authFullName_s") or []:
+        *given, last = full.split()
+        names.append(f"{last}, {initials(' '.join(given))}" if given else last)
+    return names
+
+
+def meta(doc: dict) -> dict:
+    """Bibliographic fields shared by both exports."""
+    kind = doc.get("docType_s")
+    country = (doc.get("country_s") or "").upper()
+    city = doc.get("city_s", "")
+    return {
+        "kind": kind,
+        "title": first(doc.get("title_s")).strip().rstrip("."),
+        "authors": people(doc),
+        "year": doc.get("producedDateY_i") or "",
+        "journal": doc.get("journalTitle_s", ""),
+        "publisher": doc.get("journalPublisher_s") or first(doc.get("publisher_s")),
+        "volume": doc.get("volume_s", ""),
+        "issue": doc.get("issue_s", ""),
+        "pages": (doc.get("page_s") or "").replace("--", "-"),
+        "conference": doc.get("conferenceTitle_s", ""),
+        "book": doc.get("bookTitle_s", ""),
+        "location": ", ".join(x for x in (city, country if country not in city else "") if x),
+        "school": first(doc.get("authorityInstitution_s")),
+        "doi": doc.get("doiId_s", ""),
+        "url": doc.get("uri_s", ""),
+    }
+
+
+def bib_escape(text: str) -> str:
+    return re.sub(r"(?<!\\)([&%#_$])", r"\\\1", str(text))
+
+
+def bibtex(key: str, m: dict) -> str:
+    kind = m["kind"]
+    entry = {
+        "ART": "article",
+        "COMM": "inproceedings",
+        "POSTER": "inproceedings",
+        "COUV": "incollection",
+        "OUV": "book",
+        "THESE": "phdthesis",
+        "HDR": "phdthesis",
+    }.get(kind, "misc")
+    fields = [
+        ("title", "{" + bib_escape(m["title"]) + "}"),
+        ("author", " and ".join(bib_escape(a) for a in m["authors"])),
+    ]
+    if kind == "ART":
+        fields += [("journal", bib_escape(m["journal"])), ("volume", m["volume"]),
+                   ("number", m["issue"]), ("pages", m["pages"].replace("-", "--")),
+                   ("publisher", bib_escape(m["publisher"]))]
+    elif kind in ("COMM", "POSTER"):
+        fields += [("booktitle", bib_escape(m["conference"])), ("address", m["location"]),
+                   ("pages", m["pages"].replace("-", "--"))]
+        if kind == "POSTER":
+            fields.append(("note", "Poster"))
+    elif kind in ("COUV", "OUV"):
+        fields += [("booktitle" if kind == "COUV" else "series", bib_escape(m["book"])),
+                   ("publisher", bib_escape(m["publisher"])),
+                   ("pages", m["pages"].replace("-", "--"))]
+    elif kind in ("THESE", "HDR"):
+        fields.append(("school", bib_escape(m["school"])))
+        if kind == "HDR":
+            fields.append(("type", "Habilitation à diriger des recherches"))
+    fields += [("year", str(m["year"])), ("doi", m["doi"]), ("url", m["url"])]
+    fields = [(k, v) for k, v in fields if v and v != "{}"]
+    width = max(len(k) for k, _ in fields)
+    body = ",\n".join(f"  {k.ljust(width)} = {{{v}}}" for k, v in fields)
+    return f"@{entry}{{{key},\n{body}\n}}"
+
+
+def yaml_str(value) -> str:
+    text = str(value)
+    if re.fullmatch(r"\d+", text):
+        return text
+    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def hayagriva(key: str, m: dict) -> str:
+    kind = m["kind"]
+    own_type = {"ART": "article", "COMM": "article", "POSTER": "article",
+                "COUV": "chapter", "OUV": "book", "THESE": "thesis", "HDR": "thesis"}.get(kind, "misc")
+    lines = [f"{key}:", f"  type: {own_type}", f"  title: {yaml_str(m['title'])}"]
+    if m["authors"]:
+        lines.append("  author:")
+        lines += [f"    - {yaml_str(a)}" for a in m["authors"]]
+    if m["year"]:
+        lines.append(f"  date: {m['year']}")
+    if m["pages"] and kind != "OUV":
+        lines.append(f"  page-range: {yaml_str(m['pages'])}")
+    if kind in ("THESE", "HDR"):
+        if m["school"]:
+            lines.append(f"  organization: {yaml_str(m['school'])}")
+        genre = "Habilitation à diriger des recherches" if kind == "HDR" else "PhD thesis"
+        lines.append(f"  genre: {yaml_str(genre)}")
+    if kind == "POSTER":
+        lines.append('  genre: "Poster"')
+    if kind == "OUV" and m["publisher"]:
+        lines.append(f"  publisher: {yaml_str(m['publisher'])}")
+    if m["doi"]:
+        lines += ["  serial-number:", f"    doi: {yaml_str(m['doi'])}"]
+    if m["url"]:
+        lines.append(f"  url: {yaml_str(m['url'])}")
+
+    parent: list[str] = []
+    if kind == "ART" and m["journal"]:
+        parent = ["type: periodical", f"title: {yaml_str(m['journal'])}"]
+        if m["volume"]:
+            parent.append(f"volume: {yaml_str(m['volume'])}")
+        if m["issue"]:
+            parent.append(f"issue: {yaml_str(m['issue'])}")
+        if m["publisher"]:
+            parent.append(f"publisher: {yaml_str(m['publisher'])}")
+    elif kind in ("COMM", "POSTER") and m["conference"]:
+        parent = ["type: proceedings", f"title: {yaml_str(m['conference'])}"]
+        if m["location"]:
+            parent.append(f"location: {yaml_str(m['location'])}")
+    elif kind == "COUV" and m["book"]:
+        parent = ["type: book", f"title: {yaml_str(m['book'])}"]
+        if m["publisher"]:
+            parent.append(f"publisher: {yaml_str(m['publisher'])}")
+    if parent:
+        lines.append("  parent:")
+        lines += ["    " + p for p in parent]
+    return "\n".join(lines)
 
 
 def fetch_json(url: str):
@@ -124,6 +306,7 @@ def main() -> None:
     docs = fetch_json(f"https://api.archives-ouvertes.fr/search/?{query}")["response"]["docs"]
 
     entries = []
+    used_keys: set[str] = set()
     for doc in docs:
         category = CATEGORIES.get(doc.get("docType_s"))
         if category is None:
@@ -142,6 +325,11 @@ def main() -> None:
                 "pdf": doc.get("fileMain_s", ""),
             }
         )
+        key = cite_key(doc, doc.get("producedDateY_i"), used_keys)
+        fields = meta(doc)
+        entries[-1]["key"] = key
+        entries[-1]["bibtex"] = bibtex(key, fields)
+        entries[-1]["hayagriva"] = hayagriva(key, fields)
 
     dois = sorted({e["doi"].strip().lower() for e in entries if e["doi"]})
     citations = fetch_citations(dois)

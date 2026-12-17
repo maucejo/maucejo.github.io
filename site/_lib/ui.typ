@@ -143,6 +143,30 @@
   if _is-me(n) { el("strong", class: "mx-me", n) } else { n }
 }).join()
 
+// Citation panel (BibTeX / Hayagriva), opened by the "Cite" button and wired
+// up by themes/aucejo/js/aucejo.js.
+#let _cite-panel(p) = el("div", class: "mx-pub-cite", attrs: (id: "cite-" + p.id, hidden: "hidden"), {
+  el("div", class: "mx-pub-cite-bar", {
+    el("div", class: "mx-pub-cite-tabs", attrs: (role: "tablist", "aria-label": "Citation format"), {
+      for (fmt, label) in (("bibtex", "BibTeX"), ("hayagriva", "Hayagriva")) {
+        html.elem("button", attrs: (
+          type: "button",
+          role: "tab",
+          class: "mx-pub-cite-tab" + if fmt == "bibtex" { " is-active" } else { "" },
+          "aria-selected": if fmt == "bibtex" { "true" } else { "false" },
+          "data-format": fmt,
+        ), label)
+      }
+    })
+    html.elem("button", attrs: (type: "button", class: "mx-pub-cite-copy"), "Copy")
+  })
+  for fmt in ("bibtex", "hayagriva") {
+    let a = (class: "mx-pub-cite-code", "data-format": fmt, tabindex: "0")
+    if fmt != "bibtex" { a.insert("hidden", "hidden") }
+    html.elem("pre", attrs: a, html.elem("code", p.at(fmt, default: "")))
+  }
+})
+
 // One publication entry.
 #let pub(p) = el("li", class: "mx-pub", attrs: (
   "data-category": p.category,
@@ -164,6 +188,14 @@
       if p.doi != "" { link-out("https://doi.org/" + p.doi, class: "mx-pub-link", "DOI") }
       if p.hal != "" { link-out(p.hal, class: "mx-pub-link", "HAL") }
       if p.pdf != "" { link-out(p.pdf, class: "mx-pub-link is-pdf", "PDF") }
+      if p.at("bibtex", default: "") != "" {
+        html.elem("button", attrs: (
+          type: "button",
+          class: "mx-pub-link mx-pub-cite-toggle",
+          "aria-expanded": "false",
+          "aria-controls": "cite-" + p.id,
+        ), "Cite")
+      }
       let n = p.at("citations", default: none)
       if n != none {
         let label = str(n) + if n == 1 { " citation" } else { " citations" } + " (OpenAlex)"
@@ -179,6 +211,7 @@
         })
       }
     })
+    if p.at("bibtex", default: "") != "" { _cite-panel(p) }
   })
 })
 

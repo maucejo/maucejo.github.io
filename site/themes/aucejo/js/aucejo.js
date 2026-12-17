@@ -53,6 +53,79 @@
     input?.addEventListener("input", apply);
   }
 
+  // "Cite" button of publications: BibTeX / Hayagriva panel with a copy
+  // button. The chosen format is remembered across entries and visits.
+  function initCitations() {
+    const KEY = "mx-cite-format";
+    let format = "bibtex";
+    try { format = localStorage.getItem(KEY) || format; } catch (_) { /* private mode */ }
+
+    function show(panel, fmt) {
+      panel.querySelectorAll(".mx-pub-cite-tab").forEach((tab) => {
+        const on = tab.dataset.format === fmt;
+        tab.classList.toggle("is-active", on);
+        tab.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      panel.querySelectorAll(".mx-pub-cite-code").forEach((code) => {
+        code.hidden = code.dataset.format !== fmt;
+      });
+    }
+
+    async function copy(text) {
+      if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text);
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+    }
+
+    document.addEventListener("click", async (event) => {
+      const toggle = event.target.closest(".mx-pub-cite-toggle");
+      if (toggle) {
+        const panel = document.getElementById(toggle.getAttribute("aria-controls"));
+        if (!panel) return;
+        const open = panel.hidden;
+        panel.hidden = !open;
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        toggle.classList.toggle("is-active", open);
+        if (open) show(panel, format);
+        return;
+      }
+
+      const tab = event.target.closest(".mx-pub-cite-tab");
+      if (tab) {
+        format = tab.dataset.format;
+        try { localStorage.setItem(KEY, format); } catch (_) { /* ignore */ }
+        show(tab.closest(".mx-pub-cite"), format);
+        return;
+      }
+
+      const button = event.target.closest(".mx-pub-cite-copy");
+      if (button) {
+        const panel = button.closest(".mx-pub-cite");
+        const code = panel.querySelector(".mx-pub-cite-code:not([hidden])");
+        if (!code) return;
+        try {
+          await copy(code.textContent.trim() + "\n");
+          button.textContent = "Copied!";
+          button.classList.add("is-done");
+        } catch (_) {
+          button.textContent = "Copy failed";
+        }
+        clearTimeout(button._mxTimer);
+        button._mxTimer = setTimeout(() => {
+          button.textContent = "Copy";
+          button.classList.remove("is-done");
+        }, 1600);
+      }
+    });
+  }
+
   // Blog listing: free-text search, type tabs, and a tag filter set by the
   // tag links of posts. State lives in the URL hash (#type=… or #tag=…).
   function initPostFilters() {
@@ -185,6 +258,7 @@
   }
 
   initPublicationFilters();
+  initCitations();
   initPostFilters();
   initReadingTime();
   initReveal();
