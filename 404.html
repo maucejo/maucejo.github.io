@@ -3080,6 +3080,119 @@ html[data-theme="dark"] .mx-pub-type.is-chapter { color: #f0b54a; }
   color: var(--calepin-color-muted);
 }
 
+/* Citation export (BibTeX / Hayagriva) */
+.calepin-content button.mx-pub-cite-toggle,
+.calepin-content button.mx-pub-cite-tab,
+.calepin-content button.mx-pub-cite-copy {
+  width: auto;
+  margin: 0;
+  background: transparent;
+  box-shadow: none;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.calepin-content button.mx-pub-cite-toggle {
+  padding: 0.12rem 0.55rem;
+  border: 1px solid var(--calepin-color-border);
+  border-radius: 0.4rem;
+}
+
+.calepin-content button.mx-pub-cite-toggle.is-active {
+  border-color: var(--calepin-color-accent);
+  background: color-mix(in srgb, var(--calepin-color-accent) 9%, transparent);
+  color: var(--calepin-color-accent) !important;
+}
+
+.mx-pub-cite[hidden],
+.mx-pub-cite-code[hidden] { display: none; }
+
+.mx-pub-cite {
+  margin: 0.7rem 0 0.2rem;
+  border: 1px solid var(--calepin-color-border);
+  border-radius: var(--calepin-radius-sm);
+  background: var(--calepin-surface-code);
+  overflow: hidden;
+  animation: mx-cite-in 180ms var(--mx-ease) both;
+}
+
+@keyframes mx-cite-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.mx-pub-cite-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.3rem 0.4rem 0.3rem 0.3rem;
+  border-bottom: 1px solid var(--calepin-color-border);
+  background: var(--calepin-surface-muted);
+}
+
+.mx-pub-cite-tabs {
+  display: flex;
+  gap: 0.2rem;
+}
+
+.calepin-content button.mx-pub-cite-tab,
+.calepin-content button.mx-pub-cite-copy {
+  padding: 0.15rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 0.35rem;
+  color: var(--calepin-color-muted);
+  font-family: var(--calepin-font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+
+.calepin-content button.mx-pub-cite-tab:hover,
+.calepin-content button.mx-pub-cite-copy:hover {
+  color: var(--calepin-color-accent);
+}
+
+.calepin-content button.mx-pub-cite-tab.is-active {
+  border-color: var(--calepin-color-border);
+  background: var(--calepin-surface);
+  color: var(--calepin-color-text);
+}
+
+.calepin-content button.mx-pub-cite-copy {
+  border-color: var(--calepin-color-border);
+}
+
+.calepin-content button.mx-pub-cite-copy.is-done {
+  border-color: color-mix(in srgb, #1f8a4c 45%, transparent);
+  color: #1f8a4c;
+}
+
+html[data-theme="dark"] .calepin-content button.mx-pub-cite-copy.is-done {
+  border-color: color-mix(in srgb, #5fd08f 45%, transparent);
+  color: #5fd08f;
+}
+
+.calepin-content pre.mx-pub-cite-code {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  max-height: 18rem;
+  overflow: auto;
+  font-size: 0.74rem;
+  line-height: 1.55;
+  white-space: pre;
+}
+
+.calepin-content pre.mx-pub-cite-code code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+  white-space: inherit;
+}
+
 /* ---------- Footer ---------- */
 .mx-footer.calepin-site-footer {
   width: auto;
@@ -4200,6 +4313,79 @@ math mover[accent="true"] > :last-child {
     input?.addEventListener("input", apply);
   }
 
+  // "Cite" button of publications: BibTeX / Hayagriva panel with a copy
+  // button. The chosen format is remembered across entries and visits.
+  function initCitations() {
+    const KEY = "mx-cite-format";
+    let format = "bibtex";
+    try { format = localStorage.getItem(KEY) || format; } catch (_) { /* private mode */ }
+
+    function show(panel, fmt) {
+      panel.querySelectorAll(".mx-pub-cite-tab").forEach((tab) => {
+        const on = tab.dataset.format === fmt;
+        tab.classList.toggle("is-active", on);
+        tab.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      panel.querySelectorAll(".mx-pub-cite-code").forEach((code) => {
+        code.hidden = code.dataset.format !== fmt;
+      });
+    }
+
+    async function copy(text) {
+      if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text);
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+    }
+
+    document.addEventListener("click", async (event) => {
+      const toggle = event.target.closest(".mx-pub-cite-toggle");
+      if (toggle) {
+        const panel = document.getElementById(toggle.getAttribute("aria-controls"));
+        if (!panel) return;
+        const open = panel.hidden;
+        panel.hidden = !open;
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        toggle.classList.toggle("is-active", open);
+        if (open) show(panel, format);
+        return;
+      }
+
+      const tab = event.target.closest(".mx-pub-cite-tab");
+      if (tab) {
+        format = tab.dataset.format;
+        try { localStorage.setItem(KEY, format); } catch (_) { /* ignore */ }
+        show(tab.closest(".mx-pub-cite"), format);
+        return;
+      }
+
+      const button = event.target.closest(".mx-pub-cite-copy");
+      if (button) {
+        const panel = button.closest(".mx-pub-cite");
+        const code = panel.querySelector(".mx-pub-cite-code:not([hidden])");
+        if (!code) return;
+        try {
+          await copy(code.textContent.trim() + "\n");
+          button.textContent = "Copied!";
+          button.classList.add("is-done");
+        } catch (_) {
+          button.textContent = "Copy failed";
+        }
+        clearTimeout(button._mxTimer);
+        button._mxTimer = setTimeout(() => {
+          button.textContent = "Copy";
+          button.classList.remove("is-done");
+        }, 1600);
+      }
+    });
+  }
+
   // Blog listing: free-text search, type tabs, and a tag filter set by the
   // tag links of posts. State lives in the URL hash (#type=… or #tag=…).
   function initPostFilters() {
@@ -4332,6 +4518,7 @@ math mover[accent="true"] > :last-child {
   }
 
   initPublicationFilters();
+  initCitations();
   initPostFilters();
   initReadingTime();
   initReveal();
