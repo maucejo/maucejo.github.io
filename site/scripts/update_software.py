@@ -11,9 +11,11 @@ The packages are the GitHub repositories linked from software.typ
 here. The version comes from the first source that has one:
 
   1. Typst Universe (packages.typst.org), for Typst packages;
-  2. the latest GitHub release;
-  3. the most recent Git tag;
-  4. `version:` in a Quarto extension's _extensions/*/_extension.yml.
+  2. Open VSX (open-vsx.org), for VS Code extensions (TypeScript/JavaScript
+     repositories), matched by name and by the repository they declare;
+  3. the latest GitHub release;
+  4. the most recent Git tag;
+  5. `version:` in a Quarto extension's _extensions/*/_extension.yml.
 
 Set GITHUB_TOKEN to raise the GitHub API rate limit (60 requests/hour
 without it, which is enough for a handful of packages).
@@ -35,6 +37,7 @@ SITE = Path(__file__).resolve().parent.parent
 SOURCE = SITE / "software.typ"
 OUTPUT = SITE / "data" / "software.json"
 TYPST_INDEX = "https://packages.typst.org/preview/index.json"
+OPEN_VSX_API = "https://open-vsx.org/api"
 
 
 def fetch(url: str, github: bool = False):
@@ -88,6 +91,21 @@ def quarto_version(repo: str) -> str | None:
     return None
 
 
+def open_vsx_version(repo: str) -> str | None:
+    """Latest Open VSX version of the VS Code extension developed in `repo`."""
+    name = repo.split("/", 1)[1].lower()
+    results = fetch_json(f"{OPEN_VSX_API}/-/search?query={name}&size=20") or {}
+    for extension in results.get("extensions", []):
+        if extension["name"].lower() != name:
+            continue
+        # The name alone is not unique: check the repository the extension declares.
+        details = fetch_json(f"{OPEN_VSX_API}/{extension['namespace']}/{extension['name']}") or {}
+        source = re.sub(r"(\.git)?/?$", "", details.get("repository") or "").lower()
+        if source.endswith(f"github.com/{repo.lower()}"):
+            return details["version"]
+    return None
+
+
 def package_info(repo: str, universe: dict[str, str]) -> dict:
     data = fetch_json(f"https://api.github.com/repos/{repo}", github=True)
     if data is None:
@@ -98,6 +116,11 @@ def package_info(repo: str, universe: dict[str, str]) -> dict:
     if name in universe:
         info.update(version=universe[name], version_source="Typst Universe")
         return info
+    if data.get("language") in ("TypeScript", "JavaScript"):
+        version = open_vsx_version(repo)
+        if version:
+            info.update(version=version, version_source="Open VSX")
+            return info
     release = fetch_json(f"https://api.github.com/repos/{repo}/releases/latest", github=True)
     if release and release.get("tag_name"):
         info.update(version=clean(release["tag_name"]), version_source="GitHub release")

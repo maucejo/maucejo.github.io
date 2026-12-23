@@ -6,15 +6,38 @@
 )) <website-metadata>
 
 #section(kicker: "Julia", [Structural dynamics])[
-  #cards(cols: 2,
-    software-card([StructuralVibration.jl], href: "https://github.com/maucejo/StructuralVibration.jl",
-      icon: logo("assets/images/julia.svg", "Julia"), tag: "Julia")[
+  #cards(
+    cols: 2,
+    software-card(
+      [StructuralVibration.jl],
+      href: "https://github.com/maucejo/StructuralVibration.jl",
+      icon: logo("assets/images/julia.svg", "Julia"),
+      tag: "Julia",
+    )[
       Generate vibration data for mechanical systems. Useful in teaching to illustrate vibration theory, and in research to test new methods on synthetic data.
     ],
-    software-card([UFFFiles.jl], href: "https://github.com/maucejo/UFFFiles.jl",
-      icon: logo("assets/images/julia.svg", "Julia"), tag: "Julia")[
+    software-card(
+      [UFFFiles.jl],
+      href: "https://github.com/maucejo/UFFFiles.jl",
+      icon: logo("assets/images/julia.svg", "Julia"),
+      tag: "Julia",
+    )[
       Read and write Universal File Format (UFF) files, commonly used to
       exchange experimental vibration data.
+    ],
+  )
+]
+
+#section(kicker: "Julia", [Inverse problems])[
+  #cards(
+    cols: 2,
+    software-card(
+      [SourceEstimation.jl],
+      href: "https://github.com/maucejo/SourceEstimation.jl",
+      icon: logo("assets/images/julia.svg", "Julia"),
+      tag: "Julia",
+    )[
+      Estimate the location and amplitude of external sources acting on a physical system.
     ],
   )
 ]
@@ -44,7 +67,7 @@
       icon: logo("assets/images/typst_logo.png", "Typst"),
       tag: "Typst",
     )[
-      Mimics Elsevier's `elsarticle.cls` LaTeX class to format manuscriptscfor submission.
+      Mimics Elsevier's `elsarticle.cls` LaTeX class to format manuscripts for submission.
     ],
     software-card(
       [elspub],
@@ -69,6 +92,20 @@
       tag: "Quarto",
     )[
       `Quarto` extension for writing books with the `bookly` Typst template.
+    ],
+  )
+]
+
+#section(kicker: "TypeScript", [Personal knowledge management])[
+  #cards(
+    cols: 2,
+    software-card(
+      [Holotyp],
+      href: "https://github.com/maucejo/Holotyp",
+      icon: logo("assets/images/typescript.svg", "TypeScript"),
+      tag: "TypeScript",
+    )[
+      Turn a folder of Typst files into a personal knowledge base, inside VSCode.
     ],
   )
 ]

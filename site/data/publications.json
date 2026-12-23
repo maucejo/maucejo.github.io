@@ -687,7 +687,7 @@
   "key": "aucejo2019practical",
   "bibtex": "@article{aucejo2019practical,\n  title     = {{Practical issues on the applicability of Kalman filtering for reconstructing mechanical sources in structural dynamics}},\n  author    = {Aucejo, M. and de Smet, O. and Deü, J.-F.},\n  journal   = {Journal of Sound and Vibration},\n  volume    = {442},\n  pages     = {45--70},\n  publisher = {Elsevier},\n  year      = {2019},\n  doi       = {10.1016/j.jsv.2018.10.060},\n  url       = {https://hal.science/hal-02068530v1}\n}",
   "hayagriva": "aucejo2019practical:\n  type: article\n  title: \"Practical issues on the applicability of Kalman filtering for reconstructing mechanical sources in structural dynamics\"\n  author:\n    - \"Aucejo, M.\"\n    - \"de Smet, O.\"\n    - \"Deü, J.-F.\"\n  date: 2019\n  page-range: \"45-70\"\n  serial-number:\n    doi: \"10.1016/j.jsv.2018.10.060\"\n  url: \"https://hal.science/hal-02068530v1\"\n  parent:\n    type: periodical\n    title: \"Journal of Sound and Vibration\"\n    volume: 442\n    publisher: \"Elsevier\"",
-  "citations": 54,
+  "citations": 55,
   "openalex": "https://openalex.org/W2898716241"
  },
  {
