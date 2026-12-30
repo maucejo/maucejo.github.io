@@ -290,7 +290,7 @@
   "key": "ghibaudo2022sparse",
   "bibtex": "@article{ghibaudo2022sparse,\n  title     = {{A Sparse adaptive Bayesian filter for input estimation problems}},\n  author    = {Ghibaudo, J. and Aucejo, M. and de Smet, O.},\n  journal   = {Mechanical Systems and Signal Processing},\n  publisher = {Elsevier},\n  year      = {2022},\n  doi       = {10.1016/j.ymssp.2022.109416},\n  url       = {https://hal.science/hal-03700301v1}\n}",
   "hayagriva": "ghibaudo2022sparse:\n  type: article\n  title: \"A Sparse adaptive Bayesian filter for input estimation problems\"\n  author:\n    - \"Ghibaudo, J.\"\n    - \"Aucejo, M.\"\n    - \"de Smet, O.\"\n  date: 2022\n  serial-number:\n    doi: \"10.1016/j.ymssp.2022.109416\"\n  url: \"https://hal.science/hal-03700301v1\"\n  parent:\n    type: periodical\n    title: \"Mechanical Systems and Signal Processing\"\n    publisher: \"Elsevier\"",
-  "citations": 22,
+  "citations": 23,
   "openalex": "https://openalex.org/W4283207092"
  },
  {
@@ -434,9 +434,9 @@
   "doi": "10.1177/09544062211003621",
   "hal": "https://hal.science/hal-03225940v1",
   "pdf": "https://hal.science/hal-03225940/document",
-  "key": "soussi2021numericala",
-  "bibtex": "@article{soussi2021numericala,\n  title     = {{Numerical analyses of the sound transmission at low frequencies of a calibrated domestic wooden window}},\n  author    = {Soussi, C. and Aucejo, M. and Larbi, W. and Deü, J.-F.},\n  journal   = {Proceedings of the Institution of Mechanical Engineers, Part C: Journal of Mechanical Engineering Science},\n  volume    = {235},\n  number    = {['14']},\n  pages     = {2637--2650},\n  publisher = {SAGE Publications},\n  year      = {2021},\n  doi       = {10.1177/09544062211003621},\n  url       = {https://hal.science/hal-03225940v1}\n}",
-  "hayagriva": "soussi2021numericala:\n  type: article\n  title: \"Numerical analyses of the sound transmission at low frequencies of a calibrated domestic wooden window\"\n  author:\n    - \"Soussi, C.\"\n    - \"Aucejo, M.\"\n    - \"Larbi, W.\"\n    - \"Deü, J.-F.\"\n  date: 2021\n  page-range: \"2637-2650\"\n  serial-number:\n    doi: \"10.1177/09544062211003621\"\n  url: \"https://hal.science/hal-03225940v1\"\n  parent:\n    type: periodical\n    title: \"Proceedings of the Institution of Mechanical Engineers, Part C: Journal of Mechanical Engineering Science\"\n    volume: 235\n    issue: \"['14']\"\n    publisher: \"SAGE Publications\"",
+  "key": "soussi2021numerical",
+  "bibtex": "@article{soussi2021numerical,\n  title     = {{Numerical analyses of the sound transmission at low frequencies of a calibrated domestic wooden window}},\n  author    = {Soussi, C. and Aucejo, M. and Larbi, W. and Deü, J.-F.},\n  journal   = {Proceedings of the Institution of Mechanical Engineers, Part C: Journal of Mechanical Engineering Science},\n  volume    = {235},\n  number    = {['14']},\n  pages     = {2637--2650},\n  publisher = {SAGE Publications},\n  year      = {2021},\n  doi       = {10.1177/09544062211003621},\n  url       = {https://hal.science/hal-03225940v1}\n}",
+  "hayagriva": "soussi2021numerical:\n  type: article\n  title: \"Numerical analyses of the sound transmission at low frequencies of a calibrated domestic wooden window\"\n  author:\n    - \"Soussi, C.\"\n    - \"Aucejo, M.\"\n    - \"Larbi, W.\"\n    - \"Deü, J.-F.\"\n  date: 2021\n  page-range: \"2637-2650\"\n  serial-number:\n    doi: \"10.1177/09544062211003621\"\n  url: \"https://hal.science/hal-03225940v1\"\n  parent:\n    type: periodical\n    title: \"Proceedings of the Institution of Mechanical Engineers, Part C: Journal of Mechanical Engineering Science\"\n    volume: 235\n    issue: \"['14']\"\n    publisher: \"SAGE Publications\"",
   "citations": 8,
   "openalex": "https://openalex.org/W3161630995"
  },
@@ -456,9 +456,9 @@
   "doi": "10.1016/j.apacoust.2021.108065",
   "hal": "https://hal.science/hal-03200124v1",
   "pdf": "https://hal.science/hal-03200124/document",
-  "key": "soussi2021numerical",
-  "bibtex": "@article{soussi2021numerical,\n  title     = {{Numerical analyses of the sound transmission at low frequencies of a calibrated Insulating Glazing Unit}},\n  author    = {Soussi, C. and Aucejo, M. and Larbi, W. and Deü, J.-F.},\n  journal   = {Applied Acoustics},\n  volume    = {179},\n  pages     = {108065},\n  publisher = {Elsevier},\n  year      = {2021},\n  doi       = {10.1016/j.apacoust.2021.108065},\n  url       = {https://hal.science/hal-03200124v1}\n}",
-  "hayagriva": "soussi2021numerical:\n  type: article\n  title: \"Numerical analyses of the sound transmission at low frequencies of a calibrated Insulating Glazing Unit\"\n  author:\n    - \"Soussi, C.\"\n    - \"Aucejo, M.\"\n    - \"Larbi, W.\"\n    - \"Deü, J.-F.\"\n  date: 2021\n  page-range: 108065\n  serial-number:\n    doi: \"10.1016/j.apacoust.2021.108065\"\n  url: \"https://hal.science/hal-03200124v1\"\n  parent:\n    type: periodical\n    title: \"Applied Acoustics\"\n    volume: 179\n    publisher: \"Elsevier\"",
+  "key": "soussi2021numericala",
+  "bibtex": "@article{soussi2021numericala,\n  title     = {{Numerical analyses of the sound transmission at low frequencies of a calibrated Insulating Glazing Unit}},\n  author    = {Soussi, C. and Aucejo, M. and Larbi, W. and Deü, J.-F.},\n  journal   = {Applied Acoustics},\n  volume    = {179},\n  pages     = {108065},\n  publisher = {Elsevier},\n  year      = {2021},\n  doi       = {10.1016/j.apacoust.2021.108065},\n  url       = {https://hal.science/hal-03200124v1}\n}",
+  "hayagriva": "soussi2021numericala:\n  type: article\n  title: \"Numerical analyses of the sound transmission at low frequencies of a calibrated Insulating Glazing Unit\"\n  author:\n    - \"Soussi, C.\"\n    - \"Aucejo, M.\"\n    - \"Larbi, W.\"\n    - \"Deü, J.-F.\"\n  date: 2021\n  page-range: 108065\n  serial-number:\n    doi: \"10.1016/j.apacoust.2021.108065\"\n  url: \"https://hal.science/hal-03200124v1\"\n  parent:\n    type: periodical\n    title: \"Applied Acoustics\"\n    volume: 179\n    publisher: \"Elsevier\"",
   "citations": 11,
   "openalex": "https://openalex.org/W3155763478"
  },
@@ -543,7 +543,7 @@
   "key": "aucejo2020multi",
   "bibtex": "@article{aucejo2020multi,\n  title     = {{Multi-parameter multiplicative regularization: an application to force reconstruction problems}},\n  author    = {Aucejo, M. and de Smet, O.},\n  journal   = {Journal of Sound and Vibration},\n  volume    = {469},\n  pages     = {115135},\n  publisher = {Elsevier},\n  year      = {2020},\n  doi       = {10.1016/j.jsv.2019.115135},\n  url       = {https://hal.science/hal-02424030v1}\n}",
   "hayagriva": "aucejo2020multi:\n  type: article\n  title: \"Multi-parameter multiplicative regularization: an application to force reconstruction problems\"\n  author:\n    - \"Aucejo, M.\"\n    - \"de Smet, O.\"\n  date: 2020\n  page-range: 115135\n  serial-number:\n    doi: \"10.1016/j.jsv.2019.115135\"\n  url: \"https://hal.science/hal-02424030v1\"\n  parent:\n    type: periodical\n    title: \"Journal of Sound and Vibration\"\n    volume: 469\n    publisher: \"Elsevier\"",
-  "citations": 17,
+  "citations": 18,
   "openalex": "https://openalex.org/W2996564310"
  },
  {
@@ -585,7 +585,7 @@
   "key": "aucejo2019optimal",
   "bibtex": "@article{aucejo2019optimal,\n  title     = {{An optimal Bayesian regularization for force reconstruction problems}},\n  author    = {Aucejo, M. and de Smet, O.},\n  journal   = {Mechanical Systems and Signal Processing},\n  volume    = {126},\n  pages     = {98--115},\n  publisher = {Elsevier},\n  year      = {2019},\n  doi       = {10.1016/j.ymssp.2019.02.021},\n  url       = {https://hal.science/hal-02068524v1}\n}",
   "hayagriva": "aucejo2019optimal:\n  type: article\n  title: \"An optimal Bayesian regularization for force reconstruction problems\"\n  author:\n    - \"Aucejo, M.\"\n    - \"de Smet, O.\"\n  date: 2019\n  page-range: \"98-115\"\n  serial-number:\n    doi: \"10.1016/j.ymssp.2019.02.021\"\n  url: \"https://hal.science/hal-02068524v1\"\n  parent:\n    type: periodical\n    title: \"Mechanical Systems and Signal Processing\"\n    volume: 126\n    publisher: \"Elsevier\"",
-  "citations": 60,
+  "citations": 61,
   "openalex": "https://openalex.org/W2915877864"
  },
  {
@@ -645,7 +645,7 @@
   "key": "aucejo2019space",
   "bibtex": "@article{aucejo2019space,\n  title     = {{On a space-time regularization for force reconstruction problems}},\n  author    = {Aucejo, M. and de Smet, O. and Deü, J.-F.},\n  journal   = {Mechanical Systems and Signal Processing},\n  volume    = {118},\n  pages     = {549--567},\n  publisher = {Elsevier},\n  year      = {2019},\n  doi       = {10.1016/j.ymssp.2018.09.002},\n  url       = {https://hal.science/hal-02068528v1}\n}",
   "hayagriva": "aucejo2019space:\n  type: article\n  title: \"On a space-time regularization for force reconstruction problems\"\n  author:\n    - \"Aucejo, M.\"\n    - \"de Smet, O.\"\n    - \"Deü, J.-F.\"\n  date: 2019\n  page-range: \"549-567\"\n  serial-number:\n    doi: \"10.1016/j.ymssp.2018.09.002\"\n  url: \"https://hal.science/hal-02068528v1\"\n  parent:\n    type: periodical\n    title: \"Mechanical Systems and Signal Processing\"\n    volume: 118\n    publisher: \"Elsevier\"",
-  "citations": 46,
+  "citations": 48,
   "openalex": "https://openalex.org/W2889831629"
  },
  {
@@ -875,7 +875,7 @@
   "key": "aucejo2018full",
   "bibtex": "@article{aucejo2018full,\n  title     = {{On a full Bayesian inference for force reconstruction problems}},\n  author    = {Aucejo, M. and de Smet, O.},\n  journal   = {Mechanical Systems and Signal Processing},\n  volume    = {104},\n  pages     = {36--59},\n  publisher = {Elsevier},\n  year      = {2018},\n  doi       = {10.1016/j.ymssp.2017.10.023},\n  url       = {https://hal.science/hal-02068508v1}\n}",
   "hayagriva": "aucejo2018full:\n  type: article\n  title: \"On a full Bayesian inference for force reconstruction problems\"\n  author:\n    - \"Aucejo, M.\"\n    - \"de Smet, O.\"\n  date: 2018\n  page-range: \"36-59\"\n  serial-number:\n    doi: \"10.1016/j.ymssp.2017.10.023\"\n  url: \"https://hal.science/hal-02068508v1\"\n  parent:\n    type: periodical\n    title: \"Mechanical Systems and Signal Processing\"\n    volume: 104\n    publisher: \"Elsevier\"",
-  "citations": 61,
+  "citations": 62,
   "openalex": "https://openalex.org/W2766481949"
  },
  {
